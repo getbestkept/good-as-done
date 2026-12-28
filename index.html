@@ -492,9 +492,9 @@ const lines=v=>v.split(/\r?\n/).map(t=>t.trim().replace(/^(?:[-*•·▪◦–]\
 function drawTodo(){clearTimeout(later);flush();const T=$('tl'),all=S.todo?.items||[],b=all.filter(x=>x.done).sort((x,y)=>x.done<y.done?1:x.done>y.done?-1:0),
   secs=[...cats(),{id:'',name:cats().length?'No category':'My list'}].map(c=>({...c,list:all.filter(x=>!x.done&&(catOf(x)?.id||'')===c.id)})),left=secs.reduce((n,c)=>n+c.list.length,0),
   is=(k,id)=>ed&&ed.k===k&&ed.id===id,box=(v,ph,l)=>`<textarea id="te" rows="1" maxlength="10000" enterkeyhint="done" aria-label="${l}" placeholder="${ph}">${esc(v)}</textarea>`,
-  // While a to-do is chosen, a menu under it moves it to another category.
+  // While a to-do is being edited, a menu under it moves it to another category.
   where=x=>x.done||!cats().length?'':`<label class="pk">Category<select id="ts">${[...cats(),{id:'',name:'No category'}].map(c=>`<option value="${esc(c.id)}" ${(catOf(x)?.id||'')===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${DOWN}</label>`,
-  li=x=>`<li class="${x.id===pick?'pick':''}"><label class="tk"><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.t)}"></label>${is('item',x.id)?box(x.t,'','To-do')+X+OK:`<button class="tw${x.done?' ok':''}" data-te="${esc(x.id)}"><span class="tx">${esc(x.t)}</span></button>`}${x.id===pick||is('item',x.id)?where(x):''}</li>`,
+  li=x=>`<li class="${x.id===pick?'pick':''}"><label class="tk"><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.t)}"></label>${is('item',x.id)?box(x.t,'','To-do')+X+OK:`<button class="tw${x.done?' ok':''}" data-te="${esc(x.id)}"><span class="tx">${esc(x.t)}</span></button>`}${is('item',x.id)?where(x):''}</li>`,
   name=(id,v)=>`<div class="bar"><input id="te" class="cn" maxlength="24" enterkeyhint="done" aria-label="Category name" placeholder="Category name" autocomplete="off" value="${esc(v)}">${id?mv+X+OK:OK}</div>`;
   const at=secs.findIndex(c=>c.list.some(x=>x.id===pick)),pos=at<0?-1:secs[at].list.findIndex(x=>x.id===pick),first=at===0&&pos===0,last=at===secs.length-1&&pos===secs[at].list.length-1;
   const K=cats(),ci=K.findIndex(c=>c.id===cpick);
