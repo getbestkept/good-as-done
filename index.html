@@ -65,11 +65,11 @@ select{font:inherit}input:not([type=checkbox]),textarea,select{width:100%;min-he
 .d i{position:absolute}
 .d.miss::after{content:"";position:absolute;inset:9% 12%;border:1.5px dashed var(--soft);border-radius:50%}
 .d.fut{opacity:1;color:var(--soft)}
-.d.today::after{content:"";position:absolute;inset:0 3.5%;border:2.5px solid var(--mark);border-radius:50%}
-.d.on{color:var(--on);font-size:19px;font-weight:700}
-.d.on::before{content:"";position:absolute;inset:0 3.5%;border-radius:50%;background:var(--mark);z-index:-1}
+.d.today::after{content:"";position:absolute;inset:9% 12%;border:2.5px solid var(--mark);border-radius:50%}
+.d.on{color:var(--on);font-size:17px;font-weight:700}
+.d.on::before{content:"";position:absolute;inset:9% 12%;border-radius:50%;background:var(--mark);z-index:-1}
 .d.on.now{color:#4a3a08}.d.on.now::before{background:var(--sun)}
-.d.on.link2 i{right:50%;width:100%;top:26%;height:48%;background:var(--band);z-index:-2}
+.d.on.link2 i{right:50%;width:100%;top:27%;height:46%;background:light-dark(#cfe8d8,#3e5d4c);z-index:-2}
 .d.pop::before{animation:rise .6s cubic-bezier(.2,1.5,.4,1)}
 @keyframes rise{from{transform:translateY(45%) scale(.1)}to{transform:none}}
 </style>
