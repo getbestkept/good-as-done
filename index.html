@@ -132,6 +132,7 @@ li.nr,.hr li.nr,.td li.nr{display:flex;align-items:center;gap:0;padding:0 16px 0
 <div id="nb" role="textbox" aria-multiline="true" aria-label="My notes" data-ph="Things I want to remember…"></div></section>
 <style>
 .top+#dl{padding-top:6px}
+#dv{margin-left:auto}#dsb{min-height:44px;padding-left:4px}#dq{margin:8px 0 14px}#dq::-webkit-search-cancel-button{filter:grayscale(1)}.dr.fd{display:grid;grid-template-columns:50px minmax(0,5fr) minmax(0,9fr);gap:12px;align-items:start;line-height:1.4}.dr.fd>*{font-size:15px;overflow-wrap:anywhere}.dr.fd small{line-height:1.4}.dr.fd b{line-height:1.4}.dr.fd span{-webkit-line-clamp:3}.fd mark{background:var(--band);color:var(--ink);border-radius:4px}
 .de{padding:4px 20px 18px}.de p>*{flex:none;white-space:nowrap}.de p{margin:0;min-height:54px;font-size:15px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
 .de input,.de textarea{display:block;border:0;border-radius:0;background:none;outline:0}.de .dtt{min-height:0;padding:18px 0 6px;font-size:21px;line-height:1.3;font-weight:700;letter-spacing:-.02em}.de textarea{font-size:17px;line-height:1.65;resize:none;overflow:hidden;min-height:200px;padding:4px 0 0}
 .de .row{justify-content:flex-end;gap:0;margin-bottom:-10px}
@@ -141,7 +142,7 @@ li.nr,.hr li.nr,.td li.nr{display:flex;align-items:center;gap:0;padding:0 16px 0
 #dl .list textarea{min-height:120px}#dl .list .de{padding:0 16px 14px;background:var(--field)}.dr .wx{float:right;margin:0 0 4px 10px}
 .wr{display:flex;justify-content:space-between;gap:4px;margin:10px 0 4px}.wr button{flex:1;padding:6px 0;display:grid;place-items:center;border-radius:14px}.wr [aria-pressed=true]{background:var(--tint)}
 </style>
-<section class="view" id="diary" aria-label="Diary" hidden><div class="top"><h1>Diary</h1><span id="dv" role="status" style="color:var(--soft);font-size:14px"></span></div><div class="seg" role="group" aria-label="Diary or spending"><button type="button" data-seg="diary" aria-pressed="true">Diary</button><button type="button" data-seg="spend" aria-pressed="false">Spending</button></div><div id="dl"></div><div id="sp" hidden></div></section>
+<section class="view" id="diary" aria-label="Diary" hidden><div class="top"><h1>Diary</h1><span id="dv" role="status" style="color:var(--soft);font-size:14px"></span><button class="link" id="dsb">Search</button></div><input type="search" id="dq" aria-label="Search your diary" placeholder="Search your diary" enterkeyhint="search" autocomplete="off" hidden><div class="seg" id="dseg" role="group" aria-label="Diary or spending"><button type="button" data-seg="diary" aria-pressed="true">Diary</button><button type="button" data-seg="spend" aria-pressed="false">Spending</button></div><div id="dl"></div><div id="sp" hidden></div></section>
 <style>
 .seg{display:flex;gap:4px;margin:2px 0 14px;padding:4px;border-radius:16px;background:light-dark(#ebefe6,#262d29)}.seg button{flex:1;min-height:42px;padding:4px;border-radius:13px;color:var(--soft)}.seg [aria-pressed=true]{background:var(--mark);color:var(--on)}
 .sm{padding:6px 18px 16px}.sm{margin-bottom:14px}#sn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px}#sn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}.sm .row{flex-wrap:nowrap;margin:0 -12px}.sm h2{font-size:16px;font-weight:500;color:var(--soft)}.sm .tot{font-size:32px;font-weight:700;line-height:1.25;letter-spacing:-.02em}.sm p{margin:0;font-size:15px;color:var(--soft)}
@@ -188,7 +189,7 @@ async function load(){
   kept=found;S=s}
 let tt;function toast(m){$('yay').hidden=true;$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
 const open=()=>S.meta.goals.filter(g=>!g.won);
-function tab(t){for(const x of['cal','goal','todo','note','diary']){$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-current',x===t)}commit();ed=null;keepEdit();keepName();pick=cpick=spick=hpick='';drawCal();keepDiary();leaveSpend();dopen=dday=dwx='';drawNote();drawTodo();drawDiary();drawSpend();if(t==='goal')drawGoal();scrollTo(0,0)}
+function tab(t){for(const x of['cal','goal','todo','note','diary']){$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-current',x===t)}commit();ed=null;keepEdit();keepName();pick=cpick=spick=hpick='';drawCal();keepDiary();leaveSpend();dopen=dday=dwx='';endSeek();drawNote();drawTodo();drawDiary();drawSpend();if(t==='goal')drawGoal();scrollTo(0,0)}
 $('t-cal').onclick=()=>tab('cal');$('t-goal').onclick=()=>{view='';drawGoal();tab('goal')};
 const WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('');$('wk').innerHTML=WK;
 
@@ -564,14 +565,21 @@ const longDay=k=>dt(k).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',
 const allDays=()=>{const l=[];for(const m in S)if(m.startsWith('d-'))for(const d in S[m])l.push(m.slice(2)+'-'+d);return l.sort().reverse()};
 function keepDiary(){clearTimeout(dtimer);const k=dirty;dirty=null;if(!k)return;const B=document.querySelector(`[data-de="${k}"]`);if(!B)return;const t=B.querySelector('.dtt').value.trim(),b=B.querySelector('textarea').value.replace(/\s+$/,''),m=S[dkey(k)]??={};
   const w=m[k.slice(8)]?.w;if(t||b||w)m[k.slice(8)]={t,b,...(w?{w}:{})};else delete m[k.slice(8)];$('dv').textContent='Saved';save(dkey(k))}
-function drawDiary(){const L=$('dl');if(dirty||L.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+// Search: while it is open, the list shows only the days with the words, as date, title, words.
+let seek=false;function endSeek(){seek=false;$('dq').value=''}
+const marked=(t,R)=>String(t||'').split(R).map((x,i)=>i%2?`<mark>${esc(x)}</mark>`:esc(x)).join('');
+function found(form){const q=$('dq').value.trim().normalize('NFC');if(!q)return'';const R=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+')','iu');
+  const hit=allDays().filter(k=>{const e=entry(k);return k===dopen||R.test(e.t||'')||R.test(e.b||'')});if(!hit.length)return`<p class="none">No days with “${esc(q)}”.</p>`;
+  return`<ul class="list">${hit.map(k=>{if(k===dopen)return`<li>${form(k)}</li>`;const e=entry(k),b=(e.b||'').replace(/\s+/g,' '),i=b.search(R),c=i>22?b.indexOf(' ',i-18)+1:0,from=c>0&&c<=i?c:i>22?i-10:0,d=dt(k);
+    return`<li><button class="dr fd" data-do="${k}"><small>${d.toLocaleDateString('en-AU',{day:'numeric',month:'short'})}<br>${d.getFullYear()}</small><b>${marked(e.t,R)}</b><span>${from?'…':''}${marked(b.slice(from,from+200),R)}</span></button></li>`}).join('')}</ul>`}
+function drawDiary(){const L=$('dl');$('dsb').hidden=mode!=='diary';$('dsb').textContent=seek?'Close':'Search';$('dq').hidden=!seek;$('dseg').hidden=seek;if(dirty||L.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   const T=dday||now(),past=allDays().filter(k=>k!==T),form=(k,own)=>{const e=entry(k)||{};return `<div class="de${own?' card':''}" data-de="${k}"><p><label class="dp"><span>${dt(k).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(',','')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><input type="date" id="dp-${k}" aria-label="Date" value="${k}" max="${now()}" ${ready?'':'disabled'}></label>${own&&k!==now()?'<button class="link" data-dn>Today</button>':''}<button class="wb" data-wo aria-expanded="${dwx===k}" aria-label="Weather${WX[e.w]?': '+WX[e.w][0]:''}" ${ready?'':'disabled'}>${WX[e.w]?wx(e.w,46):'Weather'}</button></p>${dwx===k?`<div class="wr" role="group" aria-label="Choose the weather">${Object.keys(WX).map(w=>`<button data-w="${w}" aria-pressed="${e.w===w}" aria-label="${WX[w][0]}">${wx(w,48)}</button>`).join('')}</div>`:''}<input class="dtt" id="dt-${k}" maxlength="120" aria-label="Title" placeholder="Title" autocomplete="off" value="${esc(e.t)}" ${ready?'':'disabled'}><textarea id="db-${k}" rows="4" aria-label="Diary" placeholder="Anything about ${k===now()?'today':'this day'}…" ${ready?'':'disabled'}>${esc(e.b)}</textarea>${own?'':`<div class="row">${X.replace('data-no','data-dd')}${OK.replace('data-ok','data-dc')}</div>`}</div>`};
-  L.innerHTML=form(T,true)+(past.length?`<div class="bar"><h2>Past days</h2></div><ul class="list">${past.slice(0,dmore?1e9:30).map(k=>{const e=entry(k);return `<li>${k===dopen?form(k):`<button class="dr" data-do="${k}">${WX[e.w]?wx(e.w,42):''}<small>${longDay(k)}</small>${e.t?`<b>${esc(e.t)}</b>`:''}${e.b?`<span>${esc(e.b)}</span>`:''}</button>`}</li>`}).join('')}</ul>${past.length>30&&!dmore?'<button class="sec wide" id="dm" style="margin-top:10px">Show all</button>':''}`:`<div class="none">${BOOKP()}<p>Your past days will gather here.</p></div>`);
+  L.innerHTML=seek?found(form):form(T,true)+(past.length?`<div class="bar"><h2>Past days</h2></div><ul class="list">${past.slice(0,dmore?1e9:30).map(k=>{const e=entry(k);return `<li>${k===dopen?form(k):`<button class="dr" data-do="${k}">${WX[e.w]?wx(e.w,42):''}<small>${longDay(k)}</small>${e.t?`<b>${esc(e.t)}</b>`:''}${e.b?`<span>${esc(e.b)}</span>`:''}</button>`}</li>`}).join('')}</ul>${past.length>30&&!dmore?'<button class="sec wide" id="dm" style="margin-top:10px">Show all</button>':''}`:`<div class="none">${BOOKP()}<p>Your past days will gather here.</p></div>`);
   const size=a=>{a.style.height='auto';a.style.height=a.scrollHeight+'px'};
   L.querySelectorAll('[data-de]').forEach(B=>{const k=B.dataset.de,a=B.querySelector('textarea');if(!$('diary').hidden)size(a);
     B.oninput=e=>{if(e.target.type==='date')return;size(a);$('dv').textContent='';if(dirty&&dirty!==k)keepDiary();dirty=k;clearTimeout(dtimer);dtimer=setTimeout(keepDiary,500)};B.addEventListener('focusout',keepDiary);
     const P=B.querySelector('.dp input');P.onclick=()=>{try{P.showPicker()}catch{}};P.onchange=()=>{const to=P.value;if(!to||to===k)return;if(to>now()){P.value=k;toast('Pick today or an earlier day.');return}
-      keepDiary();const open=()=>{dday=to===now()?'':to;dopen='';again();scrollTo(0,0)};if(!entry(k)||entry(to)){open();if(entry(to))toast('You already wrote on that day.');return}
+      keepDiary();const open=()=>{endSeek();dday=to===now()?'':to;dopen='';again();scrollTo(0,0)};if(!entry(k)||entry(to)){open();if(entry(to))toast('You already wrote on that day.');return}
       // There are words here and none on the other day: ask which was meant.
       again();dlg(`<h2>${longDay(to)}</h2><p>Move what you wrote to this day, or write a new diary for it?</p><div style="display:grid;gap:10px;margin-top:18px"><button type="button" class="pri wide" id="dw">Write a new one</button><button class="sec wide">Move it to this day</button></div>`,()=>{const m=S[dkey(to)]??={};m[to.slice(8)]=entry(k);save(dkey(to));delete S[dkey(k)][k.slice(8)];save(dkey(k));open();toast('Moved.')});$('dw').onclick=()=>{D.close();open()}};
     B.querySelector('.dtt').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();a.focus()}}});
@@ -584,6 +592,8 @@ function drawDiary(){const L=$('dl');if(dirty||L.contains(document.activeElement
   L.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{keepDiary();dday='';again()});
   if($('dm'))$('dm').onclick=()=>{dmore=true;again()}}
 addEventListener('pagehide',keepDiary);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepDiary()});
+$('dsb').onclick=()=>{keepDiary();const on=!seek;endSeek();seek=on;dopen=dwx='';$('dv').textContent='';document.activeElement?.blur?.();drawDiary();if(on)$('dq').focus();scrollTo(0,0)};
+$('dq').oninput=()=>{keepDiary();dopen='';drawDiary()};$('dq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('dq').blur()};
 $('t-diary').onclick=()=>{$('dv').textContent='';tab('diary')};
 // Spending. "s-YYYY-MM" holds that month: {items:[{id,d:day,a:cents,t:shop,c:category,p:'card'|'cash'}]}. "money" holds the categories and the last choices.
 const money=()=>S.money??={cats:['Food','Shopping','Transport','Home','Fun','Other'].map(n=>({id:n.toLowerCase(),name:n})),last:{c:'food',p:'card'}},
@@ -617,7 +627,7 @@ function spendCats(){const C=money().cats;dlg(`<h2>Categories</h2>${C.map(c=>`<d
     if(out.some(c=>seen.has(c.name.toLowerCase())||!seen.add(c.name.toLowerCase()))){toast('Two categories have the same name.');return false}
     money().cats=out;save('money');if(sed){if(id)sed.c=id;else if(!out.some(c=>c.id===sed.c))sed.c=''}drawSpend()});
   D.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>b.parentElement.remove())}
-document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{keepDiary();leaveSpend();mode=b.dataset.seg;drawDiary();drawSpend();scrollTo(0,0)});
+document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{keepDiary();leaveSpend();endSeek();mode=b.dataset.seg;drawDiary();drawSpend();scrollTo(0,0)});
 $('sp').onclick=e=>{const b=e.target.closest('button');if(!b||!ready)return;const d=b.dataset;
   if(b.id==='sn'){leaveSpend();openSpend(newSpend())}
   else if(d.sx){leaveSpend();const x=spent(smo).find(x=>x.id===d.sx);sed={...x,v:(x.a/100).toFixed(2),m:smo};drawSpend()}
