@@ -674,26 +674,26 @@ function drawAssets(){const L=$('as');$('as').hidden=mode!=='assets';if(mode!=='
 function removeAsset(x){const A=AK(),i=A.items.indexOf(x);A.items.splice(i,1);save('assets');D.close();drawAssets();offerUndo(()=>{A.items.splice(i,0,x);save('assets');drawAssets()})}
 let edTx=null;
 // A share holding: its name, its records (tap one to change it) and a form to add or change a record.
-function holdDlg(x){const m2=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),SUB='font-size:14px;font-weight:700;color:var(--soft);margin:16px 0 8px',p=pos(x),today=now(),t=edTx?x.tx.find(q=>q.id===edTx):null,pl=x.plan;
+function holdDlg(x){const m2=c=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),SUB='font-size:14px;font-weight:700;color:var(--soft);margin:16px 0 8px',p=pos(x),today=now(),t=edTx?x.tx.find(q=>q.id===edTx):null,pl=x.plan,kp=(v,o)=>(o&&v===(o.p/100).toFixed(2))?o.p:pc(v);
   dlg(`<h2>${esc(x.name)}</h2><p style="font-size:15px;color:var(--soft);margin:-6px 0 12px">${p.sh} units · avg ${p.sh?fP(p.avg):'–'} · invested ${fU(p.cost)}</p>
   <p style="${SUB}">Purchases</p>
   <ul class="list sl">${byDate(x.tx).map(r=>`<li><button type="button" class="it" data-tx="${r.id}"><span><b>${r.d} · ${r.a==='buy'?'Buy':'Sell'}</b><small>${r.n} · ${(r.p/100).toFixed(2)} · ${r.a==='buy'?'':'−'}${m2(Math.round(r.n*r.p))}</small></span></button></li>`).join('')||'<li><p class="none">No records yet.</p></li>'}</ul>
   <p style="${SUB}">Next buy</p>
-  <ul class="list sl"><li class="sf"><div class="f3 f3h"><label class="fb"><small>Units</small><input id="hu" inputmode="decimal" autocomplete="off" placeholder="0" value="${pl?pl.n:''}"></label><label class="fb"><small>Price (US$)</small><span><input id="hp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${pl?+(pl.p/100).toFixed(6):''}"></span></label><label class="fb"><small>Total</small><b id="hT" style="font-size:15px"></b></label></div></li></ul>
+  <ul class="list sl"><li class="sf"><div class="f3 f3h"><label class="fb"><small>Units</small><input id="hu" inputmode="decimal" autocomplete="off" placeholder="0" value="${pl?pl.n:''}"></label><label class="fb"><small>Price (US$)</small><span><input id="hp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${pl?(pl.p/100).toFixed(2):''}"></span></label><label class="fb"><small>Total</small><b id="hT" style="font-size:15px"></b></label></div></li></ul>
   <p style="${SUB}">${t?'Change this record':'Add a purchase or sale'}</p>
-  <ul class="list sl"><li class="sf"><div class="f1"><label class="fb"><small>Date</small><span><b id="tdl">${t?t.d:today}</b><input type="date" id="td" aria-label="Date" value="${t?t.d:today}" max="${today}"></span></label><label class="fb"><small>Buy/sell</small><select id="ta"><option ${!t||t.a==='buy'?'selected':''}>Buy</option><option ${t&&t.a==='sell'?'selected':''}>Sell</option></select></label></div><div class="f3 f3h"><label class="fb"><small>Units</small><input id="tn" inputmode="decimal" autocomplete="off" placeholder="0" value="${t?t.n:''}"></label><label class="fb"><small>Price (US$)</small><span><input id="tp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${t?+(t.p/100).toFixed(6):''}"></span></label><label class="fb"><small>Total</small><b id="tT" style="font-size:15px"></b></label></div></li></ul>
+  <ul class="list sl"><li class="sf"><div class="f1"><label class="fb"><small>Date</small><span><b id="tdl">${t?t.d:today}</b><input type="date" id="td" aria-label="Date" value="${t?t.d:today}" max="${today}"></span></label><label class="fb"><small>Buy/sell</small><select id="ta"><option ${!t||t.a==='buy'?'selected':''}>Buy</option><option ${t&&t.a==='sell'?'selected':''}>Sell</option></select></label></div><div class="f3 f3h"><label class="fb"><small>Units</small><input id="tn" inputmode="decimal" autocomplete="off" placeholder="0" value="${t?t.n:''}"></label><label class="fb"><small>Price (US$)</small><span><input id="tp" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${t?(t.p/100).toFixed(2):''}"></span></label><label class="fb"><small>Total</small><b id="tT" style="font-size:15px"></b></label></div></li></ul>
   <div class="row sp" style="margin-top:14px">${t?`<span style="display:flex;gap:14px"><button type="button" class="sec" id="ro">Cancel</button><button type="button" class="sec" id="dr">Delete record</button></span>`:`<button type="button" class="sec" id="del">Remove ${esc(x.name)}</button>`}<button class="pri">${t?'Save record':'Add record'}</button></div>`,
 ()=>{
-    const hu=$('hu').value.trim(),hp=$('hp').value.trim(),pu=parseFloat(hu),pp=pc(hp);
+    const hu=$('hu').value.trim(),hp=$('hp').value.trim(),pu=parseFloat(hu),pp=kp(hp,pl);
     if((hu||hp)&&!(pu>0&&pp>0)){toast('Next buy needs both units and price.');return false}
     x.plan=pu>0&&pp>0?{n:pu,p:pp}:null;
-    const nm=x.name,d=$('td').value,a=$('ta').value==='Sell'?'sell':'buy',n=parseFloat($('tn').value),p=pc($('tp').value);
+    const nm=x.name,d=$('td').value,a=$('ta').value==='Sell'?'sell':'buy',n=parseFloat($('tn').value),p=kp($('tp').value,t);
     if(!t&&!$('tn').value.trim()&&!$('tp').value.trim()&&nm){x.name=nm;save('assets');drawAssets();toast('Saved.');return}
     if(!nm){toast('Write a name.');return false}if(!d){toast('Pick a date.');return false}if(!(n>0)){toast('How many units?');return false}if(!p){toast('Write the price, like 12.50.');return false}
     const rec={id:t?t.id:'t'+uid(),d,a,n,p},keep=x.tx;x.tx=t?x.tx.map(q=>q.id===t.id?rec:q):[...x.tx,rec];
     if(pos(x).bad){x.tx=keep;toast('That sells more than you had on that date.');return false}
     x.name=nm;edTx=null;save('assets');drawAssets();toast(t?'Saved.':a==='sell'?'Sold.':'Bought.')});
-  const tot=(a,b,o)=>{const n=parseFloat($(a).value),pr=pc($(b).value);$(o).textContent=n>0&&pr>0?m2(Math.round(n*pr)):'–'};
+  const tot=(a,b,o)=>{const n=parseFloat($(a).value),pr=kp($(b).value,o==='hT'?pl:t);$(o).textContent=n>0&&pr>0?m2(Math.round(n*pr)):'–'};
   const sync=()=>{tot('hu','hp','hT');tot('tn','tp','tT')};['hu','hp','tn','tp'].forEach(i=>$(i).oninput=sync);sync();
   $('td').onchange=()=>{$('tdl').textContent=$('td').value};
   D.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{edTx=b.dataset.tx;holdDlg(x)});
