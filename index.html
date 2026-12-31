@@ -674,7 +674,7 @@ function drawAssets(){const L=$('as');$('as').hidden=mode!=='assets';if(mode!=='
 function removeAsset(x){const A=AK(),i=A.items.indexOf(x);A.items.splice(i,1);save('assets');D.close();drawAssets();offerUndo(()=>{A.items.splice(i,0,x);save('assets');drawAssets()})}
 let edTx=null;
 // A share holding: its name, its records (tap one to change it) and a form to add or change a record.
-function holdDlg(x){const SUB='font-size:14px;color:var(--soft);margin:16px 0 8px',p=pos(x),today=now(),t=edTx?x.tx.find(q=>q.id===edTx):null,pl=x.plan;
+function holdDlg(x){const SUB='font-size:14px;font-weight:700;color:var(--soft);margin:16px 0 8px',p=pos(x),today=now(),t=edTx?x.tx.find(q=>q.id===edTx):null,pl=x.plan;
   dlg(`<h2>${esc(x.name)}</h2><p style="font-size:15px;color:var(--soft);margin:-6px 0 12px">${p.sh} units · avg ${p.sh?fP(p.avg):'–'} · invested ${fU(p.cost)}</p>
   <p style="${SUB}">Purchases</p>
   <ul class="list sl">${byDate(x.tx).map(r=>`<li><button type="button" class="it" data-tx="${r.id}"><span><b>${r.d} · ${r.a==='buy'?'Buy':'Sell'}</b><small>${r.n} · ${(r.p/100).toFixed(2)} · ${r.a==='buy'?'':'−'}${fU(Math.round(r.n*r.p))}</small></span></button></li>`).join('')||'<li><p class="none">No records yet.</p></li>'}</ul>
