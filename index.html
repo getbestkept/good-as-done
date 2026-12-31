@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Good as Done">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
-<style>@font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}.nw{display:block;color:var(--soft);font-size:14px}
+<style>@font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}.nw{display:block;color:var(--soft);font-size:14px}.fb textarea{width:100%;font:inherit;color:inherit;background:transparent;border:0;outline:0;resize:vertical}
 </style>
 <!--/app-->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
@@ -672,12 +672,14 @@ function tradeAsset(x){dlg(`<h2>${esc(x.name)}</h2><p style="color:var(--soft);m
     if(sell){x.cost=x.sh-n<=1e-9?0:Math.round(x.cost*(x.sh-n)/x.sh);x.sh=Math.max(0,+(x.sh-n).toFixed(6))}else{x.cost+=Math.round(p*n);x.sh=+(x.sh+n).toFixed(6)}
     x.val=Math.round(p*x.sh);save('assets');drawAssets();toast(sell?'Sold.':'Bought.')});
   $('del').onclick=()=>removeAsset(x)}
-function addAsset(){dlg(`<h2>Add to assets</h2><div class="f2"><label class="fb"><small>Type</small><select id="kd">${Object.keys(KIND).map(k=>`<option value="${k}">${k==='stock'?'Shares (US$)':KIND[k]}</option>`).join('')}</select></label><label class="fb"><small>Name</small><input id="kn" maxlength="40" autocomplete="off" placeholder="e.g. VAS or ING Savings"></label></div><div id="kf" class="f2"></div>${foot('Save')}`,()=>{
-    const n=$('kn').value.trim(),k=$('kd').value;if(!n){toast('Write a name.');return false}
-    if(k==='stock'){const sh=parseFloat($('ks')?.value||''),p=cents($('kp')?.value||'');if(!(sh>0)){toast('How many shares?');return false}if(!p){toast('Write the price, like 12.50.');return false}AK().items.push({id:'a'+uid(),kind:'stock',name:n,sh,cost:Math.round(p*sh),val:Math.round(p*sh)})}
+function addAsset(){dlg(`<h2>Add to assets</h2><div class="f2"><label class="fb"><small>Type</small><select id="kd">${Object.keys(KIND).map(k=>`<option value="${k}">${k==='stock'?'Shares (US$)':KIND[k]}</option>`).join('')}</select></label><label class="fb"><small>Name</small><input id="kn" maxlength="40" autocomplete="off" placeholder="e.g. ING Savings"></label></div><div id="kf" class="f2"></div>${foot('Save')}`,()=>{
+    const k=$('kd').value,n=$('kn').value.trim();if(k!=='stock'&&!n){toast('Write a name.');return false}
+    if(k==='stock'){const L=($('kb')?.value||'').split('\n').map(l=>l.trim()).filter(Boolean),out=[];if(!L.length){toast('Write one share per line.');return false}
+      for(let i=0;i<L.length;i++){const c=L[i].split(/\t|,|;/).map(v=>v.trim()),sh=parseFloat(c[1]||''),p=cents(c[2]||'');if(c.length<3||!c[0]||!(sh>0)||!p){toast(`Line ${i+1}: write name, shares and price.`);return false}out.push({id:'a'+uid(),kind:'stock',name:c[0],sh,cost:Math.round(p*sh),val:Math.round(p*sh)})}
+      AK().items.push(...out);save('assets');drawAssets();toast(`Added ${out.length} ${out.length>1?'shares':'share'}.`);return}
     else{const c=cents($('kv')?.value||'');if(!c){toast('Write the value, like 1200.00.');return false}AK().items.push({id:'a'+uid(),kind:k,name:n,a:c})}
     save('assets');drawAssets()});
-  const sync=()=>{$('kf').innerHTML=$('kd').value==='stock'?`<label class="fb"><small>Shares</small><input id="ks" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="fb"><small>Price per share (US$)</small><span><i>US$</i><input id="kp" inputmode="decimal" autocomplete="off" placeholder="0.00"></span></label>`:`<label class="fb"><small>Value (A$)</small><span><i>A$</i><input id="kv" inputmode="decimal" autocomplete="off" placeholder="0.00"></span></label>`};
+  const sync=()=>{const st=$('kd').value==='stock';$('kn').closest('label').hidden=st;$('kf').innerHTML=st?`<label class="fb" style="grid-column:1/-1"><small>One share per line: name, shares, price in US$ (comma or tab between)</small><textarea id="kb" rows="6" autocomplete="off" spellcheck="false" placeholder="VAS, 10, 100.00&#10;IVV, 5, 480.50"></textarea></label>`:`<label class="fb"><small>Value (A$)</small><span><i>A$</i><input id="kv" inputmode="decimal" autocomplete="off" placeholder="0.00"></span></label>`};
   $('kd').onchange=sync;sync()}
 function draw(){drawCal();drawGoal();drawNote();drawTodo();drawDiary();drawSpend();drawAssets()}
 let late;async function boot(){
