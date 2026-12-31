@@ -161,7 +161,10 @@ nav button,#bar button{flex:1 1 0}#bar #cols{flex:0 0 100%}.seg button{min-heigh
 .hd,.hdr{grid-template-columns:minmax(0,.9fr) 42px 70px minmax(92px,1.25fr);padding-inline:18px}.hdr{padding-inline:19px}
 .sm .row:has(.nw){margin:0}.rts .fb,dialog form>.f2 .fb{background:var(--tint)}dialog form>.f2 .fb:is(:first-child,:last-child){flex:1}.hs:last-child{margin-right:6px}
 .fb textarea{min-height:0;padding:6px 0 10px;border:0;border-radius:0;background:none;resize:none;outline:0}
-dialog .f1 .fb+.fb{margin-left:8px}.hd small.nx b{font-size:14px;font-weight:500;color:var(--ink)}.rts{display:grid;gap:8px;margin-top:14px}button.tot{display:block;text-align:start}.bar span{text-align:end}.fb i{flex:none}.f3h .fb input{font-size:16px!important}
+dialog .f1 .fb+.fb{margin-left:8px}.hd small.nx b{font-size:14px;font-weight:500;color:var(--ink)}.mix{--tg:light-dark(#b9dcc5,#4b6a58);--nw:light-dark(#3d7458,#b7dcc6);padding:6px 18px 14px;margin-bottom:14px}.mix p{margin:10px 0 0;font-size:14px;color:var(--soft)}.lg{display:flex;gap:14px;font-size:14px;color:var(--soft)}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:4px}.mix .tg i,.lg .tg{background:var(--tg)}.mix .nw2 i,.lg .nw2{background:var(--nw)}
+.cols{display:flex;overflow-x:auto;margin:8px -18px 0;padding:0 14px}.cols button{flex:1 0 54px;padding:0;border-radius:10px;font-weight:400;display:grid;align-content:end}.cols button:focus-visible{outline-offset:-3px}.pr{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:144px;border-bottom:1.5px solid var(--line)}.pr>span{flex:0 1 26px;display:grid;justify-items:center;gap:3px}.pr small{font-size:12px;line-height:1.3;white-space:nowrap}.pr .tg small{color:var(--soft)}.pr i{width:85%;max-width:22px;border-radius:4px 4px 0 0}.cols b{padding:6px 0 4px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgl{display:grid;gap:8px}.tgl .fb{display:flex;align-items:center;gap:10px;padding:5px 14px;background:var(--tint)}.tgl .fb small{flex:none;font-size:14px}.tgl .fb>span{flex:none;width:76px;padding:0 8px;border-radius:10px;background:var(--card)}.tgl .fb input{text-align:right}#tgs{margin:12px 2px 0;color:var(--soft)}#tgs.over{color:light-dark(#b85c4e,#efaa9b);font-weight:700}
+.rts{display:grid;gap:8px;margin-top:14px}button.tot{display:block;text-align:start}.bar span{text-align:end}.fb i{flex:none}.f3h .fb input{font-size:16px!important}
 .nbi .fb{padding:3px 8px}.nbi .fb input{text-align:right}.nbh small:not(:empty){padding-right:8px}
 @media(max-width:374px){dialog{width:calc(100vw - 16px);padding:18px 14px}dialog .sf{padding:10px 8px}dialog .fb{padding-inline:8px}dialog .fb b{font-size:15px}.nbg{gap:4px;grid-template-columns:28px minmax(0,.55fr) minmax(0,1.1fr) minmax(0,1.2fr)}.nbi .fb{padding-inline:6px}.nbi .fb b{font-size:13px}.nbh small{white-space:nowrap}.hd,.hdr{gap:6px;padding-inline:12px;grid-template-columns:minmax(0,1fr) 34px 60px 86px}.hdr{padding-inline:13px}.hd,.hd span{font-size:13px}.hdr small{font-size:12px;white-space:nowrap}}
 </style>
@@ -680,6 +683,22 @@ const natOf=x=>x.kind==='stock'?pos(x).cost:x.kind==='debt'?-x.a:x.a;
 const audOf=x=>{const n=natOf(x),r=rateOf(curOf(x));return!n?0:r>0?Math.round(n*r):null};
 const audSum=l=>l.reduce((n,x)=>{const a=audOf(x);return n===null||a===null?null:n+a},0);
 const natSum=l=>{const m={};l.forEach(x=>{const k=curOf(x);m[k]=(m[k]||0)+natOf(x)});return Object.keys(m).filter((k,i,a)=>m[k]||a.length===1).map(k=>fM(m[k],k))};
+// Each share's part of the money put into shares, in %. One currency needs no rate; a mix does, and gives null until all rates are written.
+function parts(ST){const one=new Set(ST.filter(x=>pos(x).cost).map(curOf)).size<2,v=ST.map(x=>one?pos(x).cost:audOf(x));if(v.includes(null))return null;const t=v.reduce((a,b)=>a+b,0);return v.map(a=>t>0?a/t*100:0)}
+const p1=v=>String(Math.round(v*10)/10);
+// Two bars for each share: the target the person set, and where it is now.
+function shareChart(ST){const P=parts(ST),any=ST.some(x=>x.target),top=Math.max(1,...(P||[]),...ST.map(x=>x.target||0)),
+  // The biggest part now comes first. Six fit; more are reached by scrolling sideways.
+  by=P&&ST.map((x,i)=>[x,P[i]]).sort((a,b)=>b[1]-a[1]||(b[0].target||0)-(a[0].target||0)),
+  bar=(c,v)=>`<span class="${c}"><small>${p1(v)}</small><i style="height:${v?Math.max(2,v/top*120):0}px"></i></span>`;
+  return`<div class="card mix"><div class="row sp"><span class="lg">${any?'<span><i class="tg"></i>Target %</span>':''}<span><i class="nw2"></i>Now %</span></span><button class="link" id="tb">${any?'Edit targets':'Set targets'}</button></div>${P?`<div class="cols">${by.map(([x,v])=>`<button data-ai="${esc(x.id)}" aria-label="${esc(x.name)}: ${x.target?`target ${p1(x.target)}%, `:''}now ${p1(v)}%"><span class="pr">${any?bar('tg',x.target||0):''}${bar('nw2',v)}</span><b>${esc(x.name)}</b></button>`).join('')}</div><p>By the amount you paid, not today’s prices.</p>`:'<p>Add the rate to compare your shares.</p>'}</div>`}
+const pct=v=>{const t=String(v).replace(/[%\s]/g,'').replace(',','.');return!t?0:/^\d*\.?\d+$|^\d+\.$/.test(t)?parseFloat(t):NaN};
+function targetDlg(){const ST=AK().items.filter(x=>x.kind==='stock'),P=parts(ST),val=()=>[...D.querySelectorAll('[data-tg]')].map(E=>pct(E.value)),sum=v=>Math.round(v.reduce((a,b)=>a+b,0)*100)/100;
+  dlg(`<h2>Target for each share</h2><div class="tgl">${ST.map((x,i)=>`<label class="fb"><b>${esc(x.name)}</b><small>${P?`Now ${p1(P[i])}%`:''}</small><span><input data-tg="${esc(x.id)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${x.target||''}"><i>%</i></span></label>`).join('')}</div><p id="tgs" role="status"></p>${foot('Save')}`,()=>{
+    const v=val();if(v.some(n=>!(n>=0))){toast('Write each target as a number, like 20.');return false}if(sum(v)>100){toast(`Targets add up to ${sum(v)}%. Keep them to 100% or less.`);return false}
+    ST.forEach((x,i)=>{if(v[i])x.target=v[i];else delete x.target});save('assets');drawAssets();toast('Saved.')});
+  const show=()=>{const n=sum(val().map(n=>n>=0?n:0));$('tgs').textContent=n>100?`Total ${n}%: ${Math.round((n-100)*100)/100}% too much`:n<100?`Total ${n}%: ${Math.round((100-n)*100)/100}% left`:'Total 100%';$('tgs').classList.toggle('over',n>100)};
+  D.querySelectorAll('[data-tg]').forEach(E=>E.oninput=show);show()}
 function drawAssets(){const L=$('as');$('as').hidden=mode!=='assets';if(mode!=='assets')return;
   const A=AK(),I=A.items,ST=I.filter(x=>x.kind==='stock'),OT=I.filter(x=>x.kind!=='stock'&&x.kind!=='debt'),DB=I.filter(x=>x.kind==='debt'),
   need=Object.keys(CUR).filter(k=>k!=='AUD'&&I.some(x=>curOf(x)===k)),ofK=k=>I.filter(x=>x.kind===k),kinds=['stock','cash','super','property','car','other'].filter(k=>ofK(k).length),
@@ -691,11 +710,12 @@ function drawAssets(){const L=$('as');$('as').hidden=mode!=='assets';if(mode!=='
   sec=(t,l,f)=>l.length?`<div class="bar"><h2>${t}</h2></div><ul class="list sl">${l.map(f).join('')}</ul>`:'';
   L.innerHTML=`<div class="card sm"><div class="row sp"><small class="nw">Net worth</small><button class="link" id="an">Add</button></div>${tot===null?'<button class="link tot" id="ar">Add the rate</button>':`<div class="tot">${fA(tot)}</div>`}${I.length?`<div class="bs">${kinds.map(brow).join('')}${DB.length?brow('debt'):''}</div>`:''}
   ${need.length?`<div class="rts">${need.map(k=>`<label class="fb"><small>A$ for each ${sym(k)}${CUR[k][2].toLocaleString('en-AU')}</small><span><i>A$</i><input data-rt="${k}" inputmode="decimal" autocomplete="off" placeholder="e.g. ${CUR[k][3]}" value="${esc(rateTxt(k))}"></span></label>`).join('')}</div>`:''}${ST.some(x=>pos(x).bad)?'<p style="font-size:14px;color:#b85c4e;margin:8px 0 0">A sale is more than the shares you had. Check the dates and shares.</p>':''}</div>`
-  +(ST.length?`<div class="bar"><h2>Shares</h2><span>${stA===null?stN.join(' · '):stN.length>1||ST.every(x=>curOf(x)==='AUD')?fA(stA):stN[0]+' · '+fA(stA)}</span></div><div class="hdr"><small>Code</small><small>Units</small><small>Avg price</small><small>Total</small></div><ul class="list sl">${ST.map(srow).join('')}</ul>`:'')
+  +(ST.length?`<div class="bar"><h2>Shares</h2><span>${stA===null?stN.join(' · '):stN.length>1||ST.every(x=>curOf(x)==='AUD')?fA(stA):stN[0]+' · '+fA(stA)}</span></div>${shareChart(ST)}<div class="hdr"><small>Code</small><small>Units</small><small>Avg price</small><small>Total</small></div><ul class="list sl">${ST.map(srow).join('')}</ul>`:'')
   +sec('Other assets',OT,line)+sec('Debts',DB,line);
   L.querySelectorAll('[data-rt]').forEach(E=>E.onchange=()=>{const k=E.dataset.rt,v=E.value.trim();if(k==='USD')A.rate=v;else(A.rates??={})[k]=v;save('assets');drawAssets()});
   if($('ar'))$('ar').onclick=()=>L.querySelector(`[data-rt="${need.find(k=>!rateOf(k))}"]`)?.focus();
   L.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>editAsset(b.dataset.ai));
+  if($('tb'))$('tb').onclick=targetDlg;
   $('an').onclick=addAsset}
 function removeAsset(x){const A=AK(),i=A.items.indexOf(x);A.items.splice(i,1);save('assets');D.close();drawAssets();offerUndo(()=>{A.items.splice(i,0,x);save('assets');drawAssets()})}
 let edTx=null;
