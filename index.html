@@ -651,11 +651,11 @@ const gainOf=x=>x.val-x.cost;
 function drawAssets(){const L=$('as');$('as').hidden=mode!=='assets';if(mode!=='assets')return;
   const A=AK(),I=A.items,rate=rateOf(),tot=I.reduce((n,x)=>n+audOf(x),0),kinds=['stock','cash','super','property','car','other','debt'],
   sumK=k=>I.filter(x=>x.kind===k).reduce((n,x)=>n+audOf(x),0),top=Math.max(1,...kinds.filter(k=>k!=='debt').map(sumK)),
-  line=x=>{const g=gainOf(x);return`<li><button class="it" data-ai="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${x.kind==='stock'?`${x.sh} shares · ${fU(x.val)} · ${g<0?'−':'+'}${fU(Math.abs(g))}`:KIND[x.kind]}</small></span><b>${x.kind==='stock'&&!rate?'–':fA(audOf(x))}</b></button></li>`},
+  line=x=>`<li><button class="it" data-ai="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${x.kind==='stock'?`${x.sh} shares · invested ${fU(x.cost)}`:KIND[x.kind]}</small></span><b>${x.kind==='stock'?(rate?fA(Math.round(x.cost*rate)):'–'):fA(audOf(x))}</b></button></li>`,
   sec=(t,l)=>l.length?`<div class="bar"><h2>${t}</h2></div><ul class="list sl">${l.map(line).join('')}</ul>`:'';
   L.innerHTML=`<div class="card sm"><small class="nw">Net worth</small><div class="tot">${fA(tot)}</div>${I.length?`<div class="bs">${kinds.filter(k=>I.some(x=>x.kind===k)).map(k=>`<span>${KIND[k]}</span><i style="--w:${k==='debt'?0:Math.max(3,sumK(k)/top*100)}%"></i><b>${fA(sumK(k))}</b>`).join('')}</div>`:''}
   <label class="fb" style="margin-top:14px"><small>A$ for each US$1 (update when you buy or sell)</small><span><i>A$</i><input id="rt" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.65" value="${esc(A.rate)}"></span></label>${I.some(x=>x.kind==='stock')&&!rate?'<p style="font-size:14px;color:var(--soft);margin:8px 0 0">Add the rate to see your shares in A$.</p>':''}</div>`
-  +sec('Shares',I.filter(x=>x.kind==='stock'))+sec('Other assets',I.filter(x=>x.kind!=='stock'&&x.kind!=='debt'))+sec('Debts',I.filter(x=>x.kind==='debt'))
+  +sec(`Shares <small style="font-size:14px;color:var(--soft);font-weight:400">· invested ${fU(I.filter(x=>x.kind==='stock').reduce((n,x)=>n+x.cost,0))}</small>`,I.filter(x=>x.kind==='stock'))+sec('Other assets',I.filter(x=>x.kind!=='stock'&&x.kind!=='debt'))+sec('Debts',I.filter(x=>x.kind==='debt'))
   +`<button class="pri wide" id="an" ${ready?'':'disabled'} style="margin-top:14px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to assets</button>`;
   $('rt').onchange=()=>{AK().rate=$('rt').value.trim();save('assets');drawAssets()};
   L.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>editAsset(b.dataset.ai));
