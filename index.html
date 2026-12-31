@@ -161,7 +161,7 @@ nav button,#bar button{flex:1 1 0}#bar #cols{flex:0 0 100%}.seg button{min-heigh
 .hd,.hdr{grid-template-columns:minmax(0,.9fr) 42px 70px minmax(92px,1.25fr);padding-inline:18px}.hdr{padding-inline:19px}
 .sm .row:has(.nw){margin:0}.rts .fb,dialog form>.f2 .fb{background:var(--tint)}dialog form>.f2 .fb:is(:first-child,:last-child){flex:1}.hs:last-child{margin-right:6px}
 .fb textarea{min-height:0;padding:6px 0 10px;border:0;border-radius:0;background:none;resize:none;outline:0}
-dialog .f1 .fb+.fb{margin-left:8px}.rts{display:grid;gap:8px;margin-top:14px}button.tot{display:block;text-align:start}.bar span{text-align:end}.fb i{flex:none}.f3h .fb input{font-size:16px!important}
+dialog .f1 .fb+.fb{margin-left:8px}.hd small.nx b{font-size:16px;font-weight:700;color:var(--ink)}.rts{display:grid;gap:8px;margin-top:14px}button.tot{display:block;text-align:start}.bar span{text-align:end}.fb i{flex:none}.f3h .fb input{font-size:16px!important}
 .nbi .fb{padding:3px 8px}.nbi .fb input{text-align:right}.nbh small:not(:empty){padding-right:8px}
 @media(max-width:374px){dialog{width:calc(100vw - 16px);padding:18px 14px}dialog .sf{padding:10px 8px}dialog .fb{padding-inline:8px}dialog .fb b{font-size:15px}.nbg{gap:4px;grid-template-columns:28px minmax(0,.55fr) minmax(0,1.1fr) minmax(0,1.2fr)}.nbi .fb{padding-inline:6px}.nbi .fb b{font-size:13px}.nbh small{white-space:nowrap}.hd,.hdr{gap:6px;padding-inline:12px;grid-template-columns:minmax(0,1fr) 34px 60px 86px}.hdr{padding-inline:13px}.hd,.hd span{font-size:13px}.hdr small{font-size:12px;white-space:nowrap}}
 </style>
@@ -686,7 +686,7 @@ function drawAssets(){const L=$('as');$('as').hidden=mode!=='assets';if(mode!=='
   tot=audSum(I),top=Math.max(1,...kinds.map(k=>audSum(ofK(k))||0)),stA=audSum(ST),stN=natSum(ST),
   // Without the rate, a kind shows its amounts in their own currencies and no bar.
   brow=k=>{const l=ofK(k),a=audSum(l);return`<span>${KIND[k]}</span><i style="--w:${k==='debt'||a===null?0:Math.max(3,a/top*100)}%"></i><b>${a===null?natSum(l).join('<br>'):fA(a)}</b>`},
-  srow=x=>{const p=pos(x);return`<li><button class="hd" data-ai="${esc(x.id)}"><b>${esc(x.name)}</b><span>${p.sh}</span><span>${p.sh?fP(p.avg):'–'}</span><span>${fM(p.cost,curOf(x))}</span><small class="nx">${PL(x).length?'Next buy: '+PL(x).map(q=>`${q.n} at ${sym(curOf(x))}${fP(q.p)}`).join(' · '):'Next buy: –'}</small></button></li>`},
+  srow=x=>{const p=pos(x);return`<li><button class="hd" data-ai="${esc(x.id)}"><b>${esc(x.name)}</b><span>${p.sh}</span><span>${p.sh?fP(p.avg):'–'}</span><span>${fM(p.cost,curOf(x))}</span><small class="nx">${PL(x).length?'Next buy: '+PL(x).map(q=>`${q.n} at <b>${sym(curOf(x)).replace('US$','$')}${fP(q.p)}</b>`).join(' · '):'Next buy: –'}</small></button></li>`},
   line=x=>`<li><button class="it" data-ai="${esc(x.id)}"><span><b>${esc(x.name)}</b><small>${KIND[x.kind]}${curOf(x)!=='AUD'&&audOf(x)!==null?' · '+fA(audOf(x)):''}</small></span><b>${fM(natOf(x),curOf(x))}</b></button></li>`,
   sec=(t,l,f)=>l.length?`<div class="bar"><h2>${t}</h2></div><ul class="list sl">${l.map(f).join('')}</ul>`:'';
   L.innerHTML=`<div class="card sm"><div class="row sp"><small class="nw">Net worth</small><button class="link" id="an">Add</button></div>${tot===null?'<button class="link tot" id="ar">Add the rate</button>':`<div class="tot">${fA(tot)}</div>`}${I.length?`<div class="bs">${kinds.map(brow).join('')}${DB.length?brow('debt'):''}</div>`:''}
