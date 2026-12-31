@@ -1,5 +1,5 @@
 // Newest version when online, last saved version when offline.
-const C='good-as-done-87';
+const C='good-as-done-88';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-mint-192.png','fonts/figtree-latin-wght-normal.woff2','lib/exceljs.min.js'].map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Remove only this app's own older copies: other apps share this address.
 // Versions 1 to 7 could not refresh themselves, so reload a page that still shows one.
